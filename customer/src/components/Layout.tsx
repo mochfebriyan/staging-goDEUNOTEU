@@ -19,7 +19,7 @@ export type TabKey = 'home' | 'order' | 'tagihan' | 'profile'
 const NAV: Array<{ key: TabKey; label: string; to: string; icon: typeof HomeIcon }> = [
   { key: 'home', label: 'Home', to: '/id', icon: HomeIcon },
   { key: 'order', label: 'Order', to: '/id?tab=order', icon: BagIcon },
-  { key: 'tagihan', label: 'Tagihan', to: '/id?tab=tagihan', icon: CardIcon },
+  { key: 'tagihan', label: 'Tagihan Pajak', to: '/id?tab=tagihan', icon: CardIcon },
   { key: 'profile', label: 'Profil', to: '/id?tab=profile', icon: UserIcon },
 ]
 
