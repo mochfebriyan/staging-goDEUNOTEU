@@ -5,6 +5,10 @@ import { LINE_CHANNEL_ID, lineRedirectUri, supabase } from './supabase'
 // secret and returns a Supabase session.
 
 const STORAGE_KEY = 'go-deunoteu-line-login'
+// Pending login data lives in localStorage, not sessionStorage: on phones LINE
+// often opens the LINE app and then returns the callback in a new browser tab,
+// which would start with an empty sessionStorage.
+const PENDING_TTL_MS = 10 * 60 * 1000
 
 function base64Url(bytes: Uint8Array) {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -21,7 +25,7 @@ export async function startLineLogin(): Promise<string | null> {
   const state = randomString(16)
   const nonce = randomString(16)
   const codeVerifier = randomString(48)
-  sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ state, nonce, codeVerifier }))
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, nonce, codeVerifier, createdAt: Date.now() }))
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: LINE_CHANNEL_ID,
@@ -44,9 +48,15 @@ export async function finishLineLogin(search: string): Promise<string | null> {
   const lineError = params.get('error')
   if (lineError) return lineError === 'access_denied' ? 'Login dibatalkan.' : (params.get('error_description') ?? lineError)
 
-  const saved = sessionStorage.getItem(STORAGE_KEY)
-  sessionStorage.removeItem(STORAGE_KEY)
-  const pending = saved ? (JSON.parse(saved) as { state: string; nonce: string; codeVerifier: string }) : null
+  const saved = localStorage.getItem(STORAGE_KEY)
+  localStorage.removeItem(STORAGE_KEY)
+  let pending: { state: string; nonce: string; codeVerifier: string; createdAt: number } | null = null
+  try {
+    pending = saved ? JSON.parse(saved) : null
+  } catch {
+    pending = null
+  }
+  if (pending && !(Date.now() - pending.createdAt < PENDING_TTL_MS)) pending = null
   const code = params.get('code')
   if (!code || !pending || params.get('state') !== pending.state) {
     return 'Sesi login tidak cocok. Coba masuk lagi.'
