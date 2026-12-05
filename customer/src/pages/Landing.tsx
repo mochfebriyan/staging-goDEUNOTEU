@@ -231,11 +231,12 @@ function OrderTab() {
         />
         <MenuTile to="/id/calculator" icon={CalculatorIcon} title="Kalkulator Harga" description="Estimasi harga barang dari harga yen." />
       </div>
+      <OrderPosition />
     </div>
   )
 }
 
-// ── Tagihan tab (FR-GO-L-003, FR-GO-L-004) ─────────────────────────────
+// Where each of the customer's batches is right now (FR-GO-L-004).
 // Same six order_status values, in the same order, as the admin dashboard.
 const STAGES: Array<{ status: OrderStatus; name: string; text: string; icon: Icon }> = [
   { status: 'Dibeli dari Seller', name: 'Di seller', text: 'Sudah dibelikan admin di Mercari. Tinggal tunggu seller kirim ke gudang.', icon: StoreIcon },
@@ -246,13 +247,62 @@ const STAGES: Array<{ status: OrderStatus; name: string; text: string; icon: Ico
   { status: 'Selesai', name: 'Selesai', text: 'Pesanan selesai dan sudah dikirim ke kamu.', icon: CheckCircleIcon },
 ]
 
-function TagihanTab() {
+function OrderPosition() {
   const signedIn = useStore((s) => Boolean(s.customerId))
   const batches = useStore(useShallow((s) => (s.customerId ? myBatches(s) : [])))
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between">
+        <h3 className="text-base font-semibold text-slate-900">Posisi barang kamu</h3>
+        {!signedIn && <span className="text-xs text-slate-500">Masuk untuk melihat batch kamu di tiap tahap.</span>}
+      </div>
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {STAGES.map((s, i) => {
+          const here = batches.filter((b) => b.orderStatus === s.status)
+          return (
+            <li
+              key={s.status}
+              className={`relative flex flex-col gap-2 rounded-xl border bg-white p-4 shadow-sm ${
+                here.length ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200'
+              }`}
+            >
+              <span className="absolute top-3 right-4 text-2xl font-bold text-slate-100" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+                <s.icon size={16} />
+              </span>
+              <span className="text-sm font-semibold text-slate-900">{s.name}</span>
+              <span className="self-start rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{s.status}</span>
+              <span className="text-xs leading-relaxed text-slate-500">{s.text}</span>
+              {here.length > 0 && (
+                <span className="mt-1 flex flex-wrap gap-1">
+                  {here.map((b) => (
+                    <span key={b.id} className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">
+                      {b.batchNumber}
+                    </span>
+                  ))}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      {/* Only rules the MVP enforces: tax bills are published once a box
+          reaches Di Bea Cukai; late fees are entered by admin. */}
+      <p className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+        Tagihan pajak terbit setelah box sampai di bea cukai. Denda keterlambatan, jika ada, ditentukan admin dan tampil di tagihanmu.
+      </p>
+    </section>
+  )
+}
+
+// ── Tagihan tab (FR-GO-L-003) ──────────────────────────────────────────
+function TagihanTab() {
   const unpaidTax = useStore((s) => (s.customerId ? myTaxBills(s).filter((t) => t.status === 'Belum Bayar').length : 0))
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Tagihan & Pembayaran" description="Tagihan pajak EMS per box dan posisi barang kamu." />
+      <PageHeader title="Tagihan & Pembayaran" description="Tagihan pajak EMS per box kamu." />
       <MenuTile
         to="/id/ems-tax"
         icon={FileTextIcon}
@@ -260,49 +310,6 @@ function TagihanTab() {
         description="Lihat tagihan pajak per box dan upload bukti transfer."
         badge={unpaidTax ? `${unpaidTax} belum bayar` : undefined}
       />
-      <section>
-        <div className="mb-3 flex items-baseline justify-between">
-          <h3 className="text-base font-semibold text-slate-900">Posisi barang kamu</h3>
-          {!signedIn && <span className="text-xs text-slate-500">Masuk untuk melihat batch kamu di tiap tahap.</span>}
-        </div>
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          {STAGES.map((s, i) => {
-            const here = batches.filter((b) => b.orderStatus === s.status)
-            return (
-              <li
-                key={s.status}
-                className={`relative flex flex-col gap-2 rounded-xl border bg-white p-4 shadow-sm ${
-                  here.length ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200'
-                }`}
-              >
-                <span className="absolute top-3 right-4 text-2xl font-bold text-slate-100" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
-                  <s.icon size={16} />
-                </span>
-                <span className="text-sm font-semibold text-slate-900">{s.name}</span>
-                <span className="self-start rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{s.status}</span>
-                <span className="text-xs leading-relaxed text-slate-500">{s.text}</span>
-                {here.length > 0 && (
-                  <span className="mt-1 flex flex-wrap gap-1">
-                    {here.map((b) => (
-                      <span key={b.id} className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">
-                        {b.batchNumber}
-                      </span>
-                    ))}
-                  </span>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-        {/* Only rules the MVP enforces: tax bills are published once a box
-            reaches Di Bea Cukai; late fees are entered by admin. */}
-        <p className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
-          Tagihan pajak terbit setelah box sampai di bea cukai. Denda keterlambatan, jika ada, ditentukan admin dan tampil di tagihanmu.
-        </p>
-      </section>
     </div>
   )
 }
