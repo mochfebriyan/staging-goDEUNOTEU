@@ -19,11 +19,12 @@ export type TabKey = 'home' | 'order' | 'tagihan' | 'profile'
 const NAV: Array<{ key: TabKey; label: string; to: string; icon: typeof HomeIcon }> = [
   { key: 'home', label: 'Home', to: '/id', icon: HomeIcon },
   { key: 'order', label: 'Order', to: '/id?tab=order', icon: BagIcon },
-  { key: 'tagihan', label: 'Tagihan Pajak', to: '/id?tab=tagihan', icon: CardIcon },
+  { key: 'tagihan', label: 'Tagihan Pajak', to: '/id/ems-tax', icon: CardIcon },
   { key: 'profile', label: 'Profil', to: '/id?tab=profile', icon: UserIcon },
 ]
 
 // Sub-pages belong to the tab they were opened from (FR-GO-L-003).
+// The Tagihan Pajak tab is the /id/ems-tax page itself.
 function activeTab(pathname: string, search: string): TabKey {
   if (pathname === '/id/order' || pathname === '/id/calculator') return 'order'
   if (pathname === '/id/ems-tax') return 'tagihan'

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { TAX_PAYMENT_METHODS, TAX_REQUIRES_PAID_BATCH } from '../config'
 import { useLoginModal } from '../components/Layout'
 import { PaymentPanel } from '../components/PaymentPanel'
-import { BackLink, Chip, DeadlineBadge, EmptyState, ImageLightbox, PageHeader, StatusBadge, primaryButton } from '../components/ui'
+import { Chip, DeadlineBadge, EmptyState, ImageLightbox, PageHeader, StatusBadge, primaryButton } from '../components/ui'
 import { formatDate, formatIDR } from '../shared/format'
 import { KARTU_FLAT_TAX_IDR, TAX_BILL_STATUSES, type Item, type TaxBill, type TaxBillStatus } from '../shared/types'
 import { myTaxBills, unpaidBatchBillsForTax, useStore } from '../store'
@@ -22,7 +22,6 @@ export default function TagihanPajak() {
   const [hasFile, setHasFile] = useState(false)
   const [lightbox, setLightbox] = useState<string | null>(null)
   const onFileStateChange = useCallback((v: boolean) => setHasFile(v), [])
-  const confirmLeave = () => !hasFile || window.confirm('Bukti transfer belum dikirim. Tinggalkan halaman ini?')
 
   // Same as Bayar Pesanan: tap to select, tap again to unselect.
   const toggleBill = (id: string) => {
@@ -52,7 +51,6 @@ export default function TagihanPajak() {
 
   return (
     <div className="flex flex-col gap-5">
-      <BackLink to="/id?tab=tagihan" label="Tagihan & Pembayaran" onLeave={confirmLeave} />
       <PageHeader
         title="Tagihan Pajak EMS"
         description="Pajak bea cukai dibagi per customer di tiap box: Rp5.000 per kartu, sisanya dibagi menurut berat barang non-kartu. Pilih satu tagihan untuk membayar, ketuk lagi untuk batal."

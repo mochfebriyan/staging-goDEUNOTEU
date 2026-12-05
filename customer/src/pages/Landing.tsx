@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
 import {
   ABOUT,
@@ -17,7 +17,6 @@ import {
   ChatIcon,
   CheckCircleIcon,
   ChevronRightIcon,
-  FileTextIcon,
   InstagramIcon,
   PackageIcon,
   PlaneIcon,
@@ -43,7 +42,8 @@ export default function Landing() {
     window.scrollTo({ top: 0 })
   }, [tab])
   if (tab === 'order') return <OrderTab />
-  if (tab === 'tagihan') return <TagihanTab />
+  // Old links to ?tab=tagihan: the tab now opens the tax bill page directly.
+  if (tab === 'tagihan') return <Navigate to="/id/ems-tax" replace />
   if (tab === 'profile') return <ProfileTab />
   return <HomeTab />
 }
@@ -294,23 +294,6 @@ function OrderPosition() {
         Tagihan pajak terbit setelah box sampai di bea cukai. Denda keterlambatan, jika ada, ditentukan admin dan tampil di tagihanmu.
       </p>
     </section>
-  )
-}
-
-// ── Tagihan tab (FR-GO-L-003) ──────────────────────────────────────────
-function TagihanTab() {
-  const unpaidTax = useStore((s) => (s.customerId ? myTaxBills(s).filter((t) => t.status === 'Belum Bayar').length : 0))
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Tagihan & Pembayaran" description="Tagihan pajak EMS per box kamu." />
-      <MenuTile
-        to="/id/ems-tax"
-        icon={FileTextIcon}
-        title="Tagihan EMS & Pajak"
-        description="Lihat tagihan pajak per box dan upload bukti transfer."
-        badge={unpaidTax ? `${unpaidTax} belum bayar` : undefined}
-      />
-    </div>
   )
 }
 
