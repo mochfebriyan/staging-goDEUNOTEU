@@ -33,10 +33,11 @@ cd customer && npm install && npm run dev -- --port 5174     # customer → :517
   - `0003`: claim codes (removed again by `0007`)
   - `0004`: `register_customer`
   - `0005`: LINE id read from `app_metadata.line_sub`
-  - `0006`: `my_batch_members()`
+  - `0006`: `my_batch_members()` (dropped again by `0008`)
   - `0007`: drops the claim-code functions and `customers.claim_code`
+  - `0008`: drops `my_batch_members()` (customers no longer see co-buyers)
 
-  0001–0006 are applied on the live project. 0007 must still be run by the user.
+  0001–0006 are applied on the live project. 0007 and 0008 must still be run by the user.
 - One-off data scripts (not migrations) live in `supabase/scripts/`. `cleanup_1_preview.sql`
   and `cleanup_2_delete.sql` remove every non-LINE customer with all their data (items, bills,
   notifications, batches/boxes holding only their items) and every non-LINE, non-admin auth user.
@@ -79,7 +80,7 @@ user.
 - Never put `LINE_CHANNEL_SECRET` or the Supabase service_role key in `.env`,
   frontend code, Vercel env vars, or chat. They live only in Supabase Edge
   Function secrets.
-- Schema changes go in a new numbered migration (`0007_…`), never by editing an
+- Schema changes go in a new numbered migration (`0009_…`), never by editing an
   applied one. Tell the user to run it in the SQL Editor.
 - `customer/src/shared/` holds copies of the admin's `types.ts`, `calc.ts`,
   `format.ts` and `seed.ts`. Keep them in sync.

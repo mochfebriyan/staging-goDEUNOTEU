@@ -31,7 +31,7 @@ import { useAuth } from '../auth'
 import { Avatar, Card, EmptyState, MediaPlaceholder, PageHeader, StatusBadge, primaryButton, secondaryButton } from '../components/ui'
 import { formatDate, formatDateTime, formatIDR } from '../shared/format'
 import type { OrderStatus } from '../shared/types'
-import { MODE, batchOwners, myBatchBills, myBatches, myNotifications, myTaxBills, useStore } from '../store'
+import { MODE, myBatchBills, myBatches, myNotifications, myTaxBills, useStore } from '../store'
 
 type Icon = ComponentType<{ size?: number; className?: string }>
 
@@ -453,7 +453,6 @@ function MyBatches() {
                 {(groups.get(boxId) ?? []).map((batch) => {
                   const bill = myBills.find((b) => b.batchId === batch.id)
                   const mine = s.items.filter((i) => i.batchId === batch.id && i.customerId === s.customerId)
-                  const owners = batch.orderType === 'ReqShare' ? batchOwners(s, batch.id) : []
                   return (
                     <li key={batch.id} className="flex flex-col gap-2 px-4 py-3">
                       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -480,34 +479,6 @@ function MyBatches() {
                         <StatusBadge status={bill?.status ?? 'Belum Bayar'} />
                       </div>
 
-                      {owners.length > 0 && (
-                        <div>
-                          <p className="mb-1 text-xs text-slate-400">
-                            Pemilik batch · {owners.filter((o) => o.status === 'Lunas').length} dari {owners.length} sudah lunas
-                          </p>
-                          <ul className="flex flex-col gap-1">
-                            {owners.map((o) => {
-                              const isMe = o.customerId === s.customerId
-                              return (
-                                <li
-                                  key={o.customerId}
-                                  className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md px-2 py-1 text-xs ${isMe ? 'bg-rose-50/60' : ''}`}
-                                >
-                                  <span className="text-slate-700">
-                                    {o.name}
-                                    {isMe && <span className="ml-1 font-medium text-rose-600">(kamu)</span>}
-                                  </span>
-                                  <span className="flex items-center gap-2 text-slate-500">
-                                    <span className="tabular-nums">{o.itemCount} item</span>
-                                    <span className="tabular-nums text-slate-700">{formatIDR(o.total)}</span>
-                                    <StatusBadge status={o.status} />
-                                  </span>
-                                </li>
-                              )
-                            })}
-                          </ul>
-                        </div>
-                      )}
                     </li>
                   )
                 })}

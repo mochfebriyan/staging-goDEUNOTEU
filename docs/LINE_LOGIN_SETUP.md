@@ -53,6 +53,7 @@ First login only (automatic):
 | `supabase/migrations/0004_line_self_register.sql` | `register_customer` (new customer from LINE display name) |
 | `supabase/migrations/0005_line_edge_function.sql` | `register_customer` reads the LINE id from `app_metadata.line_sub` |
 | `supabase/migrations/0007_remove_claim_code.sql` | Drops the claim-code functions and `customers.claim_code` |
+| `supabase/migrations/0008_drop_batch_members.sql` | Drops `my_batch_members()`: customers no longer see who else is in a ReqShare batch |
 | `supabase/scripts/cleanup_*.sql` | One-off: delete non-LINE customers with their items, bills, notifications, batches/boxes holding only their items, and non-LINE non-admin auth users |
 | `customer/src/lib/lineLogin.ts` | Start login (PKCE/state/nonce), finish login on callback |
 | `customer/src/pages/LineCallback.tsx` | `/id/line-callback` route |
@@ -116,7 +117,6 @@ back to demo data with a customer picker.
 | Bukti transfer thumbnails | Signed URLs, bucket `bukti-transfer/<customer_id>/` |
 | Pay a bill | Upload to `bukti-transfer/<customer_id>/…` → `rpc('submit_payment_proof')` → reload |
 | Notifications | `notifications` table (trigger `notify_bill_change`); "read" sets `read_at` |
-| ReqShare co-sharers | `rpc('my_batch_members')` (migration 0006) |
 | Kalkulator Harga | `estimator_config` (public, also when signed out) |
 
 Data loads when `auth.ts` links the LINE account to a customer and is cleared

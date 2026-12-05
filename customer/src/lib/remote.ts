@@ -118,14 +118,6 @@ interface NotificationRow {
   read_at: string | null
   created_at: string
 }
-interface MemberRow {
-  batch_id: string
-  customer_id: string
-  name: string
-  item_count: number
-  total: number
-  status: BatchBillStatus
-}
 
 // ── Public estimator config (readable without login) ───────────────────────
 
@@ -149,15 +141,6 @@ export interface RemoteNotification {
   read: boolean
 }
 
-export interface BatchMember {
-  batchId: string
-  customerId: string
-  name: string
-  itemCount: number
-  total: number
-  status: BatchBillStatus
-}
-
 export interface CustomerSnapshot {
   boxes: Box[]
   batches: Batch[]
@@ -166,14 +149,13 @@ export interface CustomerSnapshot {
   taxBills: TaxBill[]
   estimatorConfig: EstimatorConfig
   notifications: RemoteNotification[]
-  batchMembers: BatchMember[]
 }
 
 export async function fetchCustomerData(): Promise<CustomerSnapshot> {
   const all = <T,>(table: string, orderBy: string) =>
     db().from(table).select('*').order(orderBy).then((r) => check(r) as T[])
 
-  const [boxRows, batchRows, photoRows, itemRows, batchBillRows, taxBillRows, notifRows, memberRows, estimatorConfig] =
+  const [boxRows, batchRows, photoRows, itemRows, batchBillRows, taxBillRows, notifRows, estimatorConfig] =
     await Promise.all([
       all<BoxRow>('boxes', 'created_at'),
       all<BatchRow>('batches', 'created_at'),
@@ -187,13 +169,6 @@ export async function fetchCustomerData(): Promise<CustomerSnapshot> {
         .order('created_at', { ascending: false })
         .limit(100)
         .then((r) => check(r) as NotificationRow[]),
-      // Optional (migration 0006): without it, ReqShare batches just don't list co-sharers.
-      db()
-        .rpc('my_batch_members')
-        .then((r) => {
-          if (r.error) console.error('my_batch_members:', r.error.message)
-          return (r.data ?? []) as MemberRow[]
-        }),
       fetchEstimatorConfig(),
     ])
 
@@ -285,14 +260,6 @@ export async function fetchCustomerData(): Promise<CustomerSnapshot> {
           ? '/id/ems-tax'
           : '/id/order',
       read: n.read_at != null,
-    })),
-    batchMembers: memberRows.map((m) => ({
-      batchId: m.batch_id,
-      customerId: m.customer_id,
-      name: m.name,
-      itemCount: m.item_count,
-      total: Number(m.total),
-      status: m.status,
     })),
   }
 }

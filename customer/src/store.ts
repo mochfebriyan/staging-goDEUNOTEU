@@ -46,9 +46,8 @@ interface State extends Data {
   customerId: string | null
   // demo: ids of derived notifications the customer has read
   readNotificationIds: string[]
-  // remote: rows from the notifications table / my_batch_members()
+  // remote: rows from the notifications table
   remoteNotifications: remote.RemoteNotification[]
-  batchMembers: remote.BatchMember[]
   loading: boolean
   toasts: Toast[]
   loadRemote: (customer: Customer) => Promise<void>
@@ -95,7 +94,6 @@ export const useStore = create<State>()(
       customerId: null,
       readNotificationIds: [],
       remoteNotifications: [],
-      batchMembers: [],
       loading: false,
       toasts: [],
 
@@ -114,7 +112,6 @@ export const useStore = create<State>()(
             taxBills: snap.taxBills,
             estimatorConfig: snap.estimatorConfig,
             remoteNotifications: snap.notifications,
-            batchMembers: snap.batchMembers,
           })
         } catch (e) {
           get().pushToast(`Gagal memuat data: ${(e as Error).message}`, 'error')
@@ -124,7 +121,7 @@ export const useStore = create<State>()(
       },
 
       clearRemote: () =>
-        set((s) => ({ ...emptyData(), estimatorConfig: s.estimatorConfig, customerId: null, remoteNotifications: [], batchMembers: [] })),
+        set((s) => ({ ...emptyData(), estimatorConfig: s.estimatorConfig, customerId: null, remoteNotifications: [] })),
 
       // Demo customer picker only.
       login: (customerId) => {
@@ -240,7 +237,7 @@ if (MODE === 'remote') {
 // ── Selectors ───────────────────────────────────────────────────────
 type Sel = Pick<
   State,
-  'batches' | 'boxes' | 'items' | 'batchBills' | 'taxBills' | 'customerId' | 'customers' | 'batchMembers' | 'remoteNotifications' | 'readNotificationIds'
+  'batches' | 'boxes' | 'items' | 'batchBills' | 'taxBills' | 'customerId' | 'customers' | 'remoteNotifications' | 'readNotificationIds'
 >
 
 // FR-GO-1-001: one bill per batch the customer has items in. A bill with no
@@ -260,38 +257,6 @@ export function myTaxBills(s: Pick<Sel, 'taxBills' | 'customerId'>): TaxBill[] {
 export function myBatches(s: Pick<Sel, 'items' | 'batches' | 'customerId'>): Batch[] {
   const ids = new Set(s.items.filter((i) => i.customerId === s.customerId).map((i) => i.batchId))
   return s.batches.filter((b) => ids.has(b.id))
-}
-
-// Everyone with items in a batch: their item count, bill total (items +
-// upnotes, falling back to the item sum before a bill exists) and payment
-// status. Used for ReqShare batches, which several customers share.
-// Remote mode: RLS hides other customers' rows, so this comes from the
-// my_batch_members() function (migration 0006).
-export interface BatchOwner {
-  customerId: string
-  name: string
-  itemCount: number
-  total: number
-  status: BatchBill['status']
-}
-export function batchOwners(s: Sel, batchId: string): BatchOwner[] {
-  if (MODE === 'remote') {
-    return s.batchMembers
-      .filter((m) => m.batchId === batchId)
-      .map(({ customerId, name, itemCount, total, status }) => ({ customerId, name, itemCount, total, status }))
-  }
-  const items = s.items.filter((i) => i.batchId === batchId)
-  return Array.from(new Set(items.map((i) => i.customerId))).map((customerId) => {
-    const theirItems = items.filter((i) => i.customerId === customerId)
-    const theirBill = s.batchBills.find((b) => b.batchId === batchId && b.customerId === customerId)
-    return {
-      customerId,
-      name: s.customers.find((c) => c.id === customerId)?.name ?? '—',
-      itemCount: theirItems.length,
-      total: theirBill?.total ?? theirItems.reduce((sum, i) => sum + i.priceIDR, 0),
-      status: theirBill?.status ?? 'Belum Bayar',
-    }
-  })
 }
 
 export function unpaidBatchBillsForTax(s: Pick<Sel, 'batches' | 'batchBills'>, tax: TaxBill): BatchBill[] {

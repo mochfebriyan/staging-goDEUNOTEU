@@ -54,6 +54,7 @@ Admin uses HashRouter (`/#/orders`), so it needs no `vercel.json`.
 - [x] Edge Function `line-auth` deployed, Verify JWT OFF, secrets `LINE_CHANNEL_ID` and `LINE_CHANNEL_SECRET` set
 - [x] Migrations 0001–0006 applied
 - [ ] Migration 0007 (remove claim codes)
+- [ ] Migration 0008 (drop `my_batch_members()`)
 - [ ] (Recommended) In `supabase/functions/line-auth/index.ts`, set
       `'Access-Control-Allow-Origin'` to `https://<customer-domain>` instead of `*`, then redeploy:
       `npx supabase functions deploy line-auth --no-verify-jwt --project-ref llywvxiknmqtvgxteqye`
