@@ -298,7 +298,7 @@ export const seedItems: Item[] = [
     updatedAt: hoursAgoIso(5),
   },
   // Customer-only demo data: BATCH-06 is a ReqShare shared by three
-  // customers, so the "Pembayaran per customer" table has something to show.
+  // customers.
   {
     id: 'item_016',
     batchId: 'batch_06',

@@ -6,7 +6,7 @@ import { ImageCarousel } from '../components/ImageCarousel'
 import { BackLink, Chip, EmptyState, ImageLightbox, PageHeader, StatusBadge, primaryButton } from '../components/ui'
 import { formatDate, formatIDR } from '../shared/format'
 import { BATCH_BILL_STATUSES, type BatchBillStatus } from '../shared/types'
-import { batchOwners, myBatchBills, useStore } from '../store'
+import { myBatchBills, useStore } from '../store'
 
 // Customer Feature 1 — Bayar Batch (FR-GO-1-001 … FR-GO-1-007)
 export default function BayarBatch() {
@@ -79,10 +79,6 @@ export default function BayarBatch() {
                   const items = s.items.filter((i) => bill.itemIds.includes(i.id))
                   const boxNumber = batch?.boxId ? s.boxes.find((x) => x.id === batch.boxId)?.boxNumber : undefined
                   const isSelected = bill.id === selectedId
-                  // ReqShare: one batch is shared (and paid) by several customers, and
-                  // each of them sees who else is in it, what they owe and who has paid.
-                  const shareRows = batch?.orderType === 'ReqShare' ? batchOwners(s, bill.batchId) : []
-                  const paidCount = shareRows.filter((r) => r.status === 'Lunas').length
                   return (
                     <li key={bill.id}>
                       {/* Same layout as the admin's batch record (BatchDetailDialog), showing only this customer's part. */}
@@ -203,47 +199,6 @@ export default function BayarBatch() {
                             </div>
                           </div>
                         </div>
-
-                        {shareRows.length > 0 && (
-                          <div className="border-t border-slate-200 px-2.5 py-3 @[400px]:px-4">
-                            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                              <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">Pembayaran per customer</p>
-                              <p className="text-xs text-slate-500">
-                                {paidCount} dari {shareRows.length} sudah lunas
-                              </p>
-                            </div>
-                            <div className="overflow-x-auto rounded-md border border-slate-100">
-                              <table className="min-w-full text-xs">
-                                <thead className="bg-slate-50 text-left text-[11px] text-slate-400 uppercase">
-                                  <tr>
-                                    <th className="px-1.5 py-2 font-semibold">Customer</th>
-                                    <th className="px-1.5 py-2 text-right font-semibold">Item</th>
-                                    <th className="px-1.5 py-2 text-right font-semibold">Tagihan</th>
-                                    <th className="px-1.5 py-2 text-right font-semibold">Status</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                  {shareRows.map((r) => {
-                                    const isMe = r.customerId === s.customerId
-                                    return (
-                                      <tr key={r.customerId} className={isMe ? 'bg-rose-50/60' : undefined}>
-                                        <td className="px-1.5 py-2 break-words text-slate-700">
-                                          {r.name}
-                                          {isMe && <span className="block font-medium text-rose-600">(kamu)</span>}
-                                        </td>
-                                        <td className="px-1.5 py-2 text-right text-slate-700 tabular-nums">{r.itemCount}</td>
-                                        <td className="px-1.5 py-2 text-right whitespace-nowrap text-slate-700 tabular-nums">{formatIDR(r.total)}</td>
-                                        <td className="px-1.5 py-2 text-right">
-                                          <StatusBadge status={r.status} wrap />
-                                        </td>
-                                      </tr>
-                                    )
-                                  })}
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        )}
                       </div>
                     </li>
                   )
